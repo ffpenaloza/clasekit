@@ -1,14 +1,19 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Theme } from './core/theme'
 import { getTheme, setTheme } from './core/theme'
+import { canInstall, initPWA, installPWA } from './core/pwa'
 
 const route = useRoute()
 const router = useRouter()
 
 const showSidebar = ref(false)
 const theme = ref<Theme>(getTheme())
+
+onMounted(() => {
+  initPWA()
+})
 
 const links = computed(() => [
   { label: 'Cursos', path: '/cursos', active: route.path.startsWith('/cursos') },
@@ -70,7 +75,10 @@ watch(
           </button>
         </nav>
 
-        <div class="mt-4 border-t border-slate-200 px-3 py-3 dark:border-slate-800">
+        <div class="mt-4 border-t border-slate-200 px-3 py-3 dark:border-slate-800 flex flex-col grow justify-end">
+          <button v-if="canInstall" class="btn w-full justify-center mb-2 cursor-pointer" @click="installPWA">
+            <span>Instalar app</span>
+          </button>
           <button class="btn w-full justify-between cursor-pointer" @click="toggleTheme">
             <span>Modo oscuro</span>
             <span class="text-xs text-slate-500 dark:text-slate-300">{{ theme === 'dark' ? 'On' : 'Off' }}</span>
@@ -89,11 +97,11 @@ watch(
       <transition name="slide">
         <aside
           v-if="showSidebar"
-          class="fixed inset-y-0 left-0 z-50 w-64 border-r border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900 md:hidden"
+          class="fixed flex flex-col inset-y-0 left-0 z-50 w-64 border-r border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900 md:hidden"
         >
           <div class="flex items-center justify-between px-4 py-4">
             <div>
-              <img src="/src/assets/clasekit_logo_full.svg" alt="ClaseKit" class="h-8 w-auto" />
+              <img src="/src/assets/clasekit_logo_full.svg" alt="ClaseKit" class="h-8 w-auto dark:drop-shadow-xs dark:drop-shadow-white" />
               <div class="muted">Grupos (offline)</div>
             </div>
             <button class="btn" @click="closeSidebar">Cerrar</button>
@@ -112,7 +120,10 @@ watch(
             </button>
           </nav>
 
-          <div class="mt-4 border-t border-slate-200 px-3 py-3 dark:border-slate-800">
+          <div class="mt-4 border-t border-slate-200 px-3 py-3 dark:border-slate-800 flex flex-col grow justify-end">
+            <button v-if="canInstall" class="btn w-full justify-center mb-2" @click="installPWA">
+              <span>Instalar app</span>
+            </button>
             <button class="btn w-full justify-between" @click="toggleTheme">
               <span>Modo oscuro</span>
               <span class="text-xs text-slate-500 dark:text-slate-300">{{ theme === 'dark' ? 'On' : 'Off' }}</span>
@@ -127,7 +138,7 @@ watch(
           <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-8">
             <div class="flex items-center gap-3">
               <button class="btn" @click="toggleSidebar">☰</button>
-              <img src="/src/assets/clasekit_logo_full.svg" alt="ClaseKit" class="h-9 w-auto" />
+              <img src="/src/assets/clasekit_logo_full.svg" alt="ClaseKit" class="h-9 w-auto dark:drop-shadow-xs dark:drop-shadow-white" />
             </div>
           </div>
         </header>

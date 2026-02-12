@@ -2,9 +2,9 @@ const CACHE_NAME = 'clasekit-v1';
 const urlsToCache = [
   '/',
   '/index.html',
-  '/manifest.json',
-  '/src/assets/icons/android-icon-192x192.png',
-  '/src/assets/icons/android-icon-512x512.png'
+  '/manifest.webmanifest',
+  '/icons/android-icon-192x192.png',
+  '/icons/android-icon-512x512.png'
 ];
 
 // Install event
